@@ -2,12 +2,13 @@
 
 #include <string.h>
 
-static int should_print(int ch, const CatFlags* flags, CatState* state);
-static void print_number(int ch, const CatFlags* flags, CatState* state);
-static void print_symbol(int ch, const CatFlags* flags);
-static void update_state(int ch, CatState* state);
+static int should_print(int ch, const CatFlags *flags, CatState *state);
+static void print_number(int ch, const CatFlags *flags, CatState *state);
+static void print_symbol(int ch, const CatFlags *flags);
+static void print_visible_symbol(int ch);
+static void update_state(int ch, CatState *state);
 
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
   CatFlags flags = {0};
   CatState state = {1, 1, 0};
 
@@ -22,7 +23,7 @@ int main(int argc, char* argv[]) {
   return 0;
 }
 
-void parse_flags(int argc, char* argv[], CatFlags* flags) {
+void parse_flags(int argc, char *argv[], CatFlags *flags) {
   for (int i = 1; i < argc; i++) {
     if (argv[i][0] == '-' && argv[i][1] != '-') {
       for (int j = 1; argv[i][j] != '\0'; j++) {
@@ -56,7 +57,7 @@ void parse_flags(int argc, char* argv[], CatFlags* flags) {
   }
 }
 
-static int should_print(int ch, const CatFlags* flags, CatState* state) {
+static int should_print(int ch, const CatFlags *flags, CatState *state) {
   int result = 1;
 
   if (flags->s && state->new_line && ch == '\n') {
@@ -72,7 +73,7 @@ static int should_print(int ch, const CatFlags* flags, CatState* state) {
   return result;
 }
 
-static void print_number(int ch, const CatFlags* flags, CatState* state) {
+static void print_number(int ch, const CatFlags *flags, CatState *state) {
   if (state->new_line) {
     if (flags->b && ch != '\n') {
       printf("%6d\t", state->line_number);
@@ -84,24 +85,36 @@ static void print_number(int ch, const CatFlags* flags, CatState* state) {
   }
 }
 
-static void print_symbol(int ch, const CatFlags* flags) {
-  if (flags->e && ch == '\n') {
-    putchar('$');
-  }
-
-  if (flags->t && ch == '\t') {
-    printf("^I");
-  } else if (flags->v && ch < 32 && ch != '\n' && ch != '\t') {
+static void print_visible_symbol(int ch) {
+  if (ch < 32) {
     putchar('^');
     putchar(ch + 64);
-  } else if (flags->v && ch == 127) {
+  } else if (ch == 127) {
     printf("^?");
   } else {
     putchar(ch);
   }
 }
 
-static void update_state(int ch, CatState* state) {
+static void print_symbol(int ch, const CatFlags *flags) {
+  if (flags->e && ch == '\n') {
+    putchar('$');
+  }
+
+  if (flags->t && ch == '\t') {
+    printf("^I");
+  } else if (flags->v && ch != '\n' && ch != '\t') {
+    if (ch >= 128) {
+      printf("M-");
+      ch -= 128;
+    }
+    print_visible_symbol(ch);
+  } else {
+    putchar(ch);
+  }
+}
+
+static void update_state(int ch, CatState *state) {
   if (ch == '\n') {
     state->new_line = 1;
   } else {
@@ -109,8 +122,8 @@ static void update_state(int ch, CatState* state) {
   }
 }
 
-void print_file(const char* filename, const CatFlags* flags, CatState* state) {
-  FILE* file = fopen(filename, "r");
+void print_file(const char *filename, const CatFlags *flags, CatState *state) {
+  FILE *file = fopen(filename, "r");
 
   if (file != NULL) {
     int ch;
