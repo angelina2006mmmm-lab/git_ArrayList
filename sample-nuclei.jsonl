@@ -1,0 +1,2 @@
+{"template-id":"example-security-header","type":"http","host":"http://127.0.0.1:3000","matched-at":"http://127.0.0.1:3000","info":{"name":"Example missing security header","severity":"info","tags":["headers","example"],"classification":{"cwe-id":[693],"cvss-score":0}}}
+{"template-id":"example-lab-finding","type":"http","host":"http://127.0.0.1:3000","matched-at":"http://127.0.0.1:3000/example","info":{"name":"Example lab finding","severity":"medium","tags":["lab","example"],"classification":{"cwe-id":[200],"cvss-score":5.3}}}

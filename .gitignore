@@ -1,0 +1,7 @@
+reports/*.jsonl
+reports/*.json
+reports/*.csv
+!reports/.gitkeep
+__pycache__/
+*.pyc
+.env
